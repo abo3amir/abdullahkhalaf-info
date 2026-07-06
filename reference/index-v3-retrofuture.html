@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Abdullah Khalaf | From how it was to how it should run</title>
+<meta name="description" content="Scroll from the old way of working into the future. Abdullah Khalaf builds AI systems around real marketing and business expertise. Riyadh, Arabic and English.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500;1,9..144,600&family=Instrument+Sans:wght@400;500;600&family=Space+Mono:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#f3ede2; --cream2:#ece3d3;
+    --ink:#26221c; --dim:#6f675c;
+    --red:#7d2231; --red2:#a03344;
+    --blue:#24425f;
+    --crt:#39ff6a;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#262030;color:var(--cream);font-family:'Instrument Sans',sans-serif;overflow-x:hidden}
+  ::selection{background:var(--red);color:var(--cream)}
+  a{color:inherit;text-decoration:none}
+
+  #world{position:fixed;inset:0;z-index:0}
+  #space{position:relative;z-index:1;pointer-events:none}
+
+  .grainfx{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E")}
+  .aberr{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .6s;
+    box-shadow:inset 3px 0 0 rgba(255,60,60,.12), inset -3px 0 0 rgba(80,180,255,.12);
+    background:radial-gradient(ellipse at center,transparent 60%,rgba(10,8,14,.35))}
+  .flash{position:fixed;inset:0;z-index:6;pointer-events:none;background:#e8fff0;opacity:0}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 4vw}
+  nav .pill{display:flex;align-items:center;gap:10px;background:rgba(10,10,16,.42);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:10px 20px;transition:background .5s,border-color .5s,color .5s}
+  nav .logo{font-family:'Fraunces',serif;font-style:italic;font-weight:600;font-size:17px;color:var(--cream)}
+  nav a.cta{pointer-events:auto;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--cream);transition:color .3s}
+  nav a.cta:hover{color:#ffd9a8}
+  body.lightui nav .pill{background:rgba(243,237,226,.6);border-color:rgba(38,34,28,.15)}
+  body.lightui nav .logo,body.lightui nav a.cta{color:var(--ink)}
+  body.lightui nav a.cta:hover{color:var(--red)}
+
+  .progress{position:fixed;top:0;left:0;height:3px;width:100%;z-index:11;transform-origin:0 50%;transform:scaleX(0);background:var(--red2)}
+
+  .ovl{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;justify-content:center;padding:0 5vw;opacity:0;visibility:hidden;pointer-events:none}
+  .ovl.on{opacity:1;visibility:visible}
+  .ovl.live{pointer-events:auto}
+
+  /* readable text panels */
+  .panel{background:rgba(12,12,18,.55);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.1);border-radius:22px;padding:4.5vh 3.2vw;max-width:820px;box-shadow:0 24px 70px rgba(0,0,0,.35)}
+  .panel.light{background:rgba(243,237,226,.82);border-color:rgba(38,34,28,.14);color:var(--ink);box-shadow:0 24px 70px rgba(60,50,40,.18)}
+
+  /* ACT 0 */
+  #a0{align-items:flex-start;justify-content:center}
+  #a0 .hero{max-width:620px;background:none;border:0;box-shadow:none;padding:0}
+  #a0 h1{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(42px,6.6vw,96px);line-height:1.04;color:var(--cream);text-shadow:0 2px 30px rgba(255,220,180,.35),0 0 90px rgba(255,200,160,.25)}
+  #a0 h1 em{font-style:italic;color:#ffd9a8}
+  #a0 .k{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.22em;text-transform:uppercase;color:rgba(243,237,226,.75);margin-bottom:3vh}
+  #a0 .sub{margin-top:3vh;max-width:480px;color:rgba(243,237,226,.8);line-height:1.65;font-size:clamp(14px,1.4vw,17px)}
+  #a0 .hint{position:absolute;bottom:4.5vh;left:5vw;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgba(243,237,226,.65);animation:pulse 2.2s infinite}
+  @keyframes pulse{0%,100%{opacity:.45}50%{opacity:1}}
+
+  /* ACT 1: office diagnosis */
+  #a1{align-items:flex-start}
+  #a1 .label{font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:#ffd9a8;margin-bottom:2.5vh}
+  #a1 p{font-family:'Fraunces',serif;font-weight:500;font-size:clamp(24px,3.4vw,46px);line-height:1.3;color:var(--cream)}
+  #a1 p .w{opacity:.16;transition:opacity .3s}
+  #a1 p .w.on{opacity:1}
+  #a1 p .hl{color:#ffd9a8;font-style:italic}
+
+  /* ACT 2 */
+  #a2{align-items:flex-start}
+  #a2 .panel{max-width:960px;width:100%}
+  #a2 .title{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(28px,4vw,52px);margin-bottom:.5vh}
+  #a2 .title em{font-style:italic;color:var(--red2)}
+  #a2 .label{font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red2);margin-bottom:3vh}
+  #a2 .srow{display:grid;grid-template-columns:60px 1fr 1.25fr;gap:2.2vw;align-items:baseline;padding:2vh 0;border-top:1px solid rgba(255,255,255,.14);opacity:0;transform:translateX(-26px);transition:opacity .5s,transform .5s}
+  #a2 .srow.show{opacity:1;transform:none}
+  #a2 .num{font-family:'Space Mono',monospace;color:#8fb4d8;font-size:12px}
+  #a2 h3{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(17px,2.1vw,26px);line-height:1.12}
+  #a2 p{color:rgba(243,237,226,.66);line-height:1.55;font-size:clamp(12.5px,1.1vw,14.5px)}
+
+  /* ACT 3 */
+  #a3{justify-content:center;padding:0}
+  #a3 .head{padding:0 5vw;margin-bottom:3.5vh}
+  #a3 .label{display:inline-block;font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);background:rgba(243,237,226,.85);backdrop-filter:blur(8px);border-radius:99px;padding:10px 18px;border:1px solid rgba(38,34,28,.12)}
+  #a3 .rail{display:flex;gap:2vw;padding:0 5vw;will-change:transform}
+  .card{flex:0 0 auto;width:min(390px,80vw);border:1px solid rgba(38,34,28,.16);border-radius:18px;padding:26px;background:rgba(243,237,226,.94);color:var(--ink);position:relative;box-shadow:0 18px 50px rgba(30,30,40,.22)}
+  .card .idx{font-family:'Space Mono',monospace;color:var(--blue);font-size:11px;letter-spacing:.16em}
+  .card .status{position:absolute;top:22px;right:22px;font-family:'Space Mono',monospace;font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;padding:5px 10px;border-radius:99px;border:1px solid rgba(38,34,28,.25);color:var(--dim)}
+  .card .status.live{border-color:var(--red);color:var(--red)}
+  .card .status.built{border-color:var(--blue);color:var(--blue)}
+  .card h4{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(19px,2vw,25px);margin:44px 0 10px;line-height:1.12}
+  .card p{color:var(--dim);line-height:1.6;font-size:13.5px}
+  .card.more{background:var(--red);border-color:var(--red);color:var(--cream)}
+  .card.more .idx{color:rgba(243,237,226,.75)}
+  .card.more p{color:rgba(243,237,226,.85)}
+  .card.more .go{pointer-events:auto;display:inline-block;margin-top:18px;font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border:1.5px solid rgba(243,237,226,.7);border-radius:99px;padding:9px 16px;transition:background .3s,color .3s}
+  .card.more .go:hover{background:var(--cream);color:var(--red)}
+
+  /* ACT 4 */
+  #a4{color:var(--ink);overflow-y:auto;justify-content:flex-start;padding-top:13vh;padding-bottom:8vh}
+  #a4 .inner{max-width:980px;width:100%;margin:0 auto}
+  #a4 .arrived{font-family:'Space Mono',monospace;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--red);margin-bottom:2.5vh}
+  #a4 h2{font-family:'Fraunces',serif;font-weight:600;font-size:clamp(38px,6.4vw,96px);line-height:1.0;letter-spacing:-.015em;margin-bottom:2.5vh}
+  #a4 h2 em{font-style:italic;color:var(--red)}
+  #a4 .hint{color:var(--dim);max-width:470px;line-height:1.7;margin-bottom:5.5vh;font-size:clamp(14.5px,1.35vw,16.5px)}
+  #a4 form .field{position:relative;border-bottom:1px solid rgba(38,34,28,.3);margin-bottom:36px}
+  #a4 form label{position:absolute;left:0;top:12px;font-family:'Space Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);transition:transform .3s,color .3s,font-size .3s;pointer-events:none}
+  #a4 form input,#a4 form textarea{width:100%;background:none;border:0;outline:0;color:var(--ink);font-family:'Instrument Sans',sans-serif;font-size:clamp(17px,1.85vw,21px);padding:12px 0 14px}
+  #a4 form textarea{resize:vertical;min-height:80px}
+  #a4 form .field:focus-within{border-color:var(--red)}
+  #a4 form .field:focus-within label,#a4 form .field.filled label{transform:translateY(-26px);font-size:9.5px;color:var(--red)}
+  .send{cursor:pointer;display:inline-flex;align-items:center;gap:12px;background:var(--red);color:var(--cream);border:0;border-radius:99px;padding:18px 38px;font-family:'Fraunces',serif;font-weight:600;font-size:17px;transition:transform .25s,background .25s}
+  .send:hover{transform:scale(1.05);background:var(--red2)}
+  .formmsg{margin-top:20px;font-family:'Space Mono',monospace;font-size:12.5px;color:var(--red);min-height:20px}
+  #a4 footer{margin-top:9vh;padding-top:3vh;border-top:1px solid rgba(38,34,28,.18);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--dim);font-family:'Space Mono',monospace;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+
+  /* flat fallback */
+  body.flat #world,body.flat .aberr{display:none}
+  body.flat{background:var(--cream)}
+  body.flat .ovl{position:static;opacity:1;visibility:visible;pointer-events:auto;min-height:auto;padding:11vh 6vw}
+  body.flat #a0,body.flat #a1{background:#262030}
+  body.flat #a2{background:#101018}
+  body.flat #a3{background:var(--cream2)}
+  body.flat #a3 .rail{flex-wrap:wrap;transform:none!important}
+  body.flat #a0 .hint{display:none}
+  body.flat #space{display:none}
+  body.flat nav .pill{background:rgba(10,10,16,.6)}
+
+  @media (max-width:760px){
+    .card{width:80vw}
+    #a2 .srow{grid-template-columns:1fr;gap:5px;padding:1.6vh 0}
+    .panel{padding:3.5vh 6vw}
+  }
+</style>
+</head>
+<body class="flat lightui">
+
+<div id="errbar" style="display:none;position:fixed;top:0;left:0;right:0;z-index:999;background:#7d2231;color:#f3ede2;font:13px monospace;padding:10px 16px"></div>
+<canvas id="world"></canvas>
+<div class="grainfx"></div>
+<div class="aberr" id="aberr"></div>
+<div class="flash" id="flash"></div>
+<div class="progress" id="progress"></div>
+
+<nav>
+  <div class="pill"><span class="logo">abdullah khalaf</span></div>
+  <div class="pill"><a class="cta" href="#" id="skipBtn">Skip to the future</a></div>
+</nav>
+
+<!-- ACT 0: hero, old machine in a moody sky -->
+<section class="ovl" id="a0">
+  <div class="hero">
+    <div class="k">Abdullah Khalaf &middot; Riyadh &middot; Arabic + English</div>
+    <h1>Business, plugged into <em>yesterday</em>.</h1>
+    <p class="sub">Most companies still run on the machine behind this text: manual reports, lost follow-ups, knowledge locked in people's heads. Scroll. We're going through it.</p>
+  </div>
+  <div class="hint">&darr; Scroll to enter the old world</div>
+</section>
+
+<!-- ACT 1: cubicle farm -->
+<section class="ovl" id="a1">
+  <div class="panel">
+    <div class="label">01 / The old world</div>
+    <p id="scrubText">This is where work still lives. Rows of it. Most businesses don't have an AI problem, they have a translation problem: the people who know the business can't build, and the people who build don't know the business.</p>
+  </div>
+</section>
+
+<!-- ACT 2: what I do -->
+<section class="ovl" id="a2">
+  <div class="panel">
+    <div class="title">Someone has to sit <em>in the middle</em>.</div>
+    <div class="label">02 / What I do</div>
+    <div class="srow"><div class="num">/01</div><h3>AI systems &amp; automation</h3><p>Repetitive work turned into automated runs. Agent workflows with real memory, so the system picks up where you left off instead of starting from zero.</p></div>
+    <div class="srow"><div class="num">/02</div><h3>Marketing &amp; brand strategy</h3><p>Positioning, campaigns, and go-to-market built on years of running marketing for real brands. Strategy that survives contact with the market.</p></div>
+    <div class="srow"><div class="num">/03</div><h3>Process &amp; system design</h3><p>Operating systems for teams: who does what, where things live, how work flows. Designed on paper first, then built into tools people actually use.</p></div>
+    <div class="srow"><div class="num">/04</div><h3>Research &amp; insight</h3><p>Deep research on markets, competitors, and audiences, delivered as clear recommendations you can act on the same week.</p></div>
+    <div class="srow"><div class="num">/05</div><h3>Decks, docs &amp; dashboards</h3><p>Board-ready presentations, sharp documents, and live dashboards instead of static reports. The thinking comes first, then the polish.</p></div>
+  </div>
+</section>
+
+<!-- ACT 3: ships -->
+<section class="ovl" id="a3">
+  <div class="head"><span class="label">03 / Things I ship</span></div>
+  <div class="rail" id="rail">
+    <div class="card"><div class="idx">SHIP/01</div><div class="status live">In production</div><h4>Claude OS</h4><p>A memory system that turns Claude from a chatbot that forgets you into a teammate that knows you. Three files, one rule, one morning to set up. No code. Video and guide releasing soon.</p></div>
+    <div class="card"><div class="idx">SHIP/02</div><div class="status built">Built, in daily testing</div><h4>Installable skills</h4><p>Small instruction packs Claude loads when a job matches: a writing-rules checker that catches AI tells before a draft ships, and a memory updater that files each session's outcome where it belongs.</p></div>
+    <div class="card"><div class="idx">SHIP/03</div><div class="status built">Built, running</div><h4>The self-documenting project</h4><p>One capped state file, a journal, and a prompt that ends every session by writing the next one's opener. Any session picks up exactly where the last one stopped.</p></div>
+    <div class="card"><div class="idx">SHIP/04</div><div class="status built">Built, in use</div><h4>The demo firewall</h4><p>A method for showing real systems on camera without exposing real work: a sanitized mirror workspace plus a frame-by-frame pre-publish checklist.</p></div>
+    <div class="card"><div class="idx">SHIP/05</div><div class="status">Planned, next up</div><h4>The busywork engine</h4><p>The week's repetitive work, handed off: status reports, follow-up drafts, and pre-call briefs produced from your connected email, calendar, and files. You review and press send.</p></div>
+    <div class="card"><div class="idx">SHIP/06</div><div class="status">Planned</div><h4>Arabic subtitle pipeline</h4><p>Arabic video in, clean English subtitles out: transcription, translation, then a quality pass that fixes the English line by line against the original script.</p></div>
+    <div class="card more"><div class="idx">SHIP/07</div><h4>And more</h4><p>Every business has its own bottleneck. If yours isn't on this list, tell me what it is and I'll tell you what I'd build for it.</p><a class="go" href="#" onclick="jumpEnd(event)">Tell me what you need &darr;</a></div>
+  </div>
+</section>
+
+<!-- ACT 4: future / contact -->
+<section class="ovl" id="a4">
+  <div class="inner">
+    <div class="arrived">Welcome to the other side &middot; 04 / Work with me</div>
+    <h2>This is how it <em>should</em> run.</h2>
+    <p class="hint">Clean, fast, remembered. Tell me what's slow, manual, or messy in your business. If I can turn it into a system, I'll tell you how. If I can't, I'll tell you that too.</p>
+    <form id="form" action="https://formspree.io/f/xwvdyrnq" method="POST">
+      <div class="field"><label for="name">Your name</label><input id="name" type="text" name="name" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" type="email" name="email" required></div>
+      <div class="field"><label for="company">Company (optional)</label><input id="company" type="text" name="company"></div>
+      <div class="field"><label for="message">What should we build?</label><textarea id="message" name="message" rows="3" required></textarea></div>
+      <button class="send" type="submit">Send it &rarr;</button>
+      <div class="formmsg" id="formmsg"></div>
+    </form>
+    <footer>
+      <div>&copy; 2026 Abdullah Khalaf</div>
+      <div>abdullahkhalaf.info</div>
+      <div>Riyadh, Saudi Arabia</div>
+    </footer>
+  </div>
+</section>
+
+<div id="space"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+window.jumpEnd = function(e){ if(e) e.preventDefault(); var a4=document.getElementById('a4'); if(a4&&a4.scrollIntoView) a4.scrollIntoView({behavior:'smooth'}); };
+window.addEventListener('error', function(ev){
+  if(!ev.error) return; /* ignore cross-origin/extension noise */
+  var b=document.getElementById('errbar');
+  if(b){ b.style.display='block'; b.textContent='Page error: '+(ev.message||'unknown')+' @ line '+(ev.lineno||'?'); }
+});
+(function(){
+  'use strict';
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var isMobile = window.matchMedia('(max-width: 760px)').matches;
+  var canvas = document.getElementById('world');
+  var renderer = null;
+  try{ renderer = new THREE.WebGLRenderer({canvas:canvas, antialias:!isMobile}); }catch(e){ renderer = null; }
+  if(!renderer || reduced || !window.THREE){ return; } /* body stays in flat mode */
+  document.body.classList.remove('flat','lightui'); /* 3D confirmed, go cinematic */
+
+  var SCROLL_VH = 950;
+  document.getElementById('space').style.height = SCROLL_VH + 'vh';
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, isMobile?1.2:1.7));
+  var scene = new THREE.Scene();
+  var cam = new THREE.PerspectiveCamera(60, innerWidth/innerHeight, .1, 260);
+  scene.background = new THREE.Color('#262030');
+  scene.fog = new THREE.Fog('#262030', 8, 60);
+
+  var hemi = new THREE.HemisphereLight(0xffe8d0, 0x2a2233, 1.0); scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xffd9a8, .8); sun.position.set(-6,8,6); scene.add(sun);
+  var warm = new THREE.PointLight(0xff9a5c, .9, 26); warm.position.set(4,2,6); scene.add(warm);
+
+  /* ================= ACT 0: vintage computer in moody clouds ================= */
+  var A0 = new THREE.Group(); scene.add(A0);
+
+  /* drifting cloud sprites */
+  function cloudTexture(){
+    var cv=document.createElement('canvas'); cv.width=cv.height=256;
+    var cx=cv.getContext('2d');
+    var g=cx.createRadialGradient(128,128,10,128,128,120);
+    g.addColorStop(0,'rgba(255,240,225,.85)'); g.addColorStop(.5,'rgba(210,180,190,.35)'); g.addColorStop(1,'rgba(120,100,130,0)');
+    cx.fillStyle=g; cx.fillRect(0,0,256,256);
+    return new THREE.CanvasTexture(cv);
+  }
+  var cTex = cloudTexture(), clouds=[];
+  for(var ci=0;ci<(isMobile?10:22);ci++){
+    var smat = new THREE.SpriteMaterial({map:cTex, transparent:true, opacity:.32, depthWrite:false});
+    var sp = new THREE.Sprite(smat);
+    var sc = 6+Math.random()*14;
+    sp.scale.set(sc,sc*.6,1);
+    sp.position.set((Math.random()-.5)*40, -3+Math.random()*14, -6-Math.random()*26);
+    sp.userData.vx = .002+Math.random()*.004;
+    A0.add(sp); clouds.push(sp);
+  }
+
+  /* the machine: PET-style computer, sits right of center */
+  var beige = new THREE.MeshStandardMaterial({color:0xd8cbb2, roughness:.72, metalness:.05});
+  var beigeD = new THREE.MeshStandardMaterial({color:0xc4b699, roughness:.8});
+  var darkPl = new THREE.MeshStandardMaterial({color:0x2b2823, roughness:.5});
+  var machine = new THREE.Group();
+
+  var head = new THREE.Mesh(new THREE.BoxGeometry(2.1,1.7,1.7), beige); head.position.set(0,1.45,0); machine.add(head);
+  var bez = new THREE.Mesh(new THREE.BoxGeometry(1.8,1.4,.14), darkPl); bez.position.set(0,1.45,.86); machine.add(bez);
+  var scv=document.createElement('canvas'); scv.width=512; scv.height=400;
+  var sctx=scv.getContext('2d');
+  var stex=new THREE.CanvasTexture(scv);
+  var screen=new THREE.Mesh(new THREE.PlaneGeometry(1.55,1.16), new THREE.MeshBasicMaterial({map:stex}));
+  screen.position.set(0,1.45,.94); machine.add(screen);
+  var neck = new THREE.Mesh(new THREE.BoxGeometry(1.9,.34,1.5), beigeD); neck.position.set(0,.42,0); machine.add(neck);
+  var chassis = new THREE.Mesh(new THREE.BoxGeometry(2.3,.5,1.9), beige); chassis.position.set(0,.02,.1); machine.add(chassis);
+  var vent = new THREE.Mesh(new THREE.BoxGeometry(2.0,.04,.5), beigeD); vent.position.set(0,.29,-.6); machine.add(vent);
+  /* keyboard wedge + keys */
+  var kbd = new THREE.Group();
+  var wedge = new THREE.Mesh(new THREE.BoxGeometry(2.2,.22,1.0), beige); kbd.add(wedge);
+  var keyG = new THREE.BoxGeometry(.135,.07,.135);
+  var keyM1 = new THREE.MeshStandardMaterial({color:0x4a443c, roughness:.55});
+  var keyM2 = new THREE.MeshStandardMaterial({color:0x6b6357, roughness:.55});
+  for(var r=0;r<4;r++){ for(var q=0;q<13;q++){
+    var kk = new THREE.Mesh(keyG, (q+r)%2?keyM1:keyM2);
+    kk.position.set(-.96+q*.16, .14, -.32+r*.2);
+    kbd.add(kk);
+  }}
+  var spaceb = new THREE.Mesh(new THREE.BoxGeometry(.9,.07,.14), keyM1); spaceb.position.set(0,.14,.42); kbd.add(spaceb);
+  kbd.position.set(0,-.32,1.35); kbd.rotation.x = -.12; machine.add(kbd);
+  /* red power dot: the brand sneaks in */
+  var pwr = new THREE.Mesh(new THREE.SphereGeometry(.045,12,12), new THREE.MeshBasicMaterial({color:0xa03344}));
+  pwr.position.set(.95,.02,1.06); machine.add(pwr);
+
+  var plinth = new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,.35,40), new THREE.MeshStandardMaterial({color:0x3a3142, roughness:.9}));
+  plinth.position.y=-.72; machine.add(plinth);
+  machine.position.set(2.35,-.3,0); machine.rotation.y=-.38;
+  A0.add(machine);
+
+  var termLines=['> AK://1993','> loading business_as_usual','> reports........ BY HAND','> follow-ups..... LOST','> knowledge...... IN HEADS','> ERROR: TOO SLOW','> _'];
+  function drawScreen(prog){
+    sctx.fillStyle='#062012'; sctx.fillRect(0,0,512,400);
+    sctx.fillStyle='#39ff6a'; sctx.font='30px monospace'; sctx.shadowColor='#39ff6a'; sctx.shadowBlur=10;
+    var chars=Math.floor(prog*210), used=0;
+    for(var i=0;i<termLines.length;i++){
+      if(used>=chars) break;
+      var L=termLines[i], take=Math.min(L.length, chars-used);
+      sctx.fillText(L.slice(0,take), 26, 58+i*48);
+      used+=Math.max(L.length,1);
+    }
+    if(Math.floor(Date.now()/420)%2===0){ sctx.fillRect(52,58+6*48-24,16,28); }
+    sctx.shadowBlur=0; sctx.fillStyle='rgba(0,0,0,.25)';
+    for(var y=0;y<400;y+=4) sctx.fillRect(0,y,512,2);
+    stex.needsUpdate=true;
+  }
+
+  /* ================= ACT 1: cubicle farm ================= */
+  var OFFICE_Z = -34; /* office center */
+  var office = new THREE.Group();
+  var partM = new THREE.MeshStandardMaterial({color:0xb9b2a4, roughness:.95});
+  var partM2 = new THREE.MeshStandardMaterial({color:0xa8a294, roughness:.95});
+  var deskM = new THREE.MeshStandardMaterial({color:0xcfc6b4, roughness:.85});
+  var chairM = new THREE.MeshStandardMaterial({color:0x4a4348, roughness:.7});
+  var monM = new THREE.MeshStandardMaterial({color:0xd9d2c2, roughness:.7});
+  var scrM = new THREE.MeshBasicMaterial({color:0x0d3a22});
+  var floorM = new THREE.MeshStandardMaterial({color:0x8f8878, roughness:1});
+
+  var floor = new THREE.Mesh(new THREE.PlaneGeometry(120,120), floorM);
+  floor.rotation.x=-Math.PI/2; floor.position.set(0,-2.2,OFFICE_Z-10); office.add(floor);
+
+  function cubicle(){
+    var g = new THREE.Group();
+    var back = new THREE.Mesh(new THREE.BoxGeometry(2.1,1.5,.08), partM); back.position.set(0,-1.45+.75,-.95); g.add(back);
+    var sideL = new THREE.Mesh(new THREE.BoxGeometry(.08,1.5,1.9), partM2); sideL.position.set(-1.05,-1.45+.75,0); g.add(sideL);
+    var sideR = sideL.clone(); sideR.position.x=1.05; g.add(sideR);
+    var desk = new THREE.Mesh(new THREE.BoxGeometry(1.9,.07,.8), deskM); desk.position.set(0,-1.05,-.5); g.add(desk);
+    var mon = new THREE.Mesh(new THREE.BoxGeometry(.5,.42,.42), monM); mon.position.set(-.3,-.75,-.55); g.add(mon);
+    var scr = new THREE.Mesh(new THREE.PlaneGeometry(.36,.28), scrM); scr.position.set(-.3,-.75,-.33); g.add(scr);
+    var seat = new THREE.Mesh(new THREE.BoxGeometry(.55,.08,.55), chairM); seat.position.set(.1,-1.55,.35); g.add(seat);
+    var backr = new THREE.Mesh(new THREE.BoxGeometry(.55,.65,.08), chairM); backr.position.set(.1,-1.2,.62); g.add(backr);
+    var pole = new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.5,8), chairM); pole.position.set(.1,-1.85,.35); g.add(pole);
+    return g;
+  }
+  var COLS = isMobile?4:7, ROWS = isMobile?4:7;
+  for(var rr=0; rr<ROWS; rr++){
+    for(var cc=0; cc<COLS; cc++){
+      var cu = cubicle();
+      cu.position.set((cc-COLS/2)*2.6 + (rr%2?1.3:0), 0, OFFICE_Z + 4 - rr*3.1);
+      cu.rotation.y = (rr%2? Math.PI : 0);
+      office.add(cu);
+    }
+  }
+  /* fluorescent strips */
+  var tubeM = new THREE.MeshBasicMaterial({color:0xf4f6ee});
+  for(var tl=0; tl<5; tl++){
+    var tube = new THREE.Mesh(new THREE.BoxGeometry(8,.06,.3), tubeM);
+    tube.position.set(0, 4.1, OFFICE_Z+2-tl*4.5);
+    office.add(tube);
+  }
+  var flOff = new THREE.PointLight(0xeef2e2, 0, 40); flOff.position.set(0,5,OFFICE_Z-4); scene.add(flOff);
+  scene.add(office);
+
+  /* ================= ACT 2: chaos -> order cubes ================= */
+  var GLITCH_Z = -66;
+  var CUBES = isMobile?80:190;
+  var cubes=[]; var cubeGeo=new THREE.BoxGeometry(.55,.55,.55);
+  var cGray=new THREE.Color(0x9a948a), cBlue=new THREE.Color(0x3a5c7e), cRed=new THREE.Color(0xa03344);
+  for(var c2=0;c2<CUBES;c2++){
+    var mm=new THREE.MeshStandardMaterial({color:0x9a948a, roughness:.5});
+    var cube=new THREE.Mesh(cubeGeo,mm);
+    var chaos=new THREE.Vector3((Math.random()-.5)*17,(Math.random()-.5)*10, GLITCH_Z+4-Math.random()*14);
+    var gx=c2%8, gy=Math.floor(c2/8)%5, gz=Math.floor(c2/40);
+    var order=new THREE.Vector3((gx-3.5)*1.5,(gy-2)*1.5, GLITCH_Z-2-gz*1.5);
+    cube.userData={chaos:chaos,order:order,isRed:(c2%9===0)};
+    cube.position.copy(chaos);
+    scene.add(cube); cubes.push(cube);
+  }
+
+  /* ================= ACT 3/4: future ================= */
+  var FUT_Z = -96;
+  var fut = new THREE.Group();
+  var orbB=new THREE.MeshStandardMaterial({color:0x24425f,roughness:.35});
+  var orbR=new THREE.MeshStandardMaterial({color:0x7d2231,roughness:.35});
+  for(var o=0;o<(isMobile?8:16);o++){
+    var orb=new THREE.Mesh(new THREE.SphereGeometry(.28+Math.random()*.5,24,24), o%3===0?orbR:orbB);
+    orb.position.set((Math.random()-.5)*20,(Math.random()-.5)*9, FUT_Z+6-Math.random()*18);
+    orb.userData.fy=Math.random()*6.28;
+    fut.add(orb);
+  }
+  var wl=new THREE.Group(); var dotG=new THREE.SphereGeometry(.09,16,16);
+  [-3.2,-2.75,-2.3].forEach(function(x){ var d=new THREE.Mesh(dotG,orbR); d.position.x=x; wl.add(d); });
+  var bar=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,3.4,12), orbR); bar.rotation.z=Math.PI/2; wl.add(bar);
+  var endDot=new THREE.Mesh(new THREE.SphereGeometry(.12,16,16), orbR); endDot.position.x=2.2; wl.add(endDot);
+  var ringT=new THREE.Mesh(new THREE.TorusGeometry(.3,.035,12,40), orbR); ringT.position.x=2.2; wl.add(ringT);
+  wl.position.set(0,2.3,FUT_Z-4); scene.add(wl);
+  scene.add(fut);
+
+  /* ================= color keys ================= */
+  var KEYS=[
+    {t:0.00,bg:'#262030',hemi:0xffe8d0,gr:0x2a2233,fl:0,sun:.8},
+    {t:0.16,bg:'#1d1a26',hemi:0xffe8d0,gr:0x2a2233,fl:0,sun:.6},
+    {t:0.24,bg:'#b9b4a8',hemi:0xf6f8ee,gr:0x6a655a,fl:1.4,sun:.15},
+    {t:0.42,bg:'#a8a49a',hemi:0xf6f8ee,gr:0x6a655a,fl:1.4,sun:.15},
+    {t:0.52,bg:'#12121c',hemi:0xcfd8ff,gr:0x14101a,fl:0,sun:.3},
+    {t:0.68,bg:'#24425f',hemi:0xfff2dd,gr:0x24425f,fl:0,sun:.5},
+    {t:0.84,bg:'#f3ede2',hemi:0xffffff,gr:0xd9cdb8,fl:0,sun:.6},
+    {t:1.00,bg:'#f3ede2',hemi:0xffffff,gr:0xd9cdb8,fl:0,sun:.6}
+  ];
+  var cA=new THREE.Color(), cB=new THREE.Color();
+  function applyColors(t){
+    for(var i=0;i<KEYS.length-1;i++){
+      if(t>=KEYS[i].t&&t<=KEYS[i+1].t){
+        var k=(t-KEYS[i].t)/(KEYS[i+1].t-KEYS[i].t);
+        cA.set(KEYS[i].bg); cB.set(KEYS[i+1].bg); cA.lerp(cB,k);
+        scene.background.copy(cA); scene.fog.color.copy(cA);
+        cA.set(KEYS[i].hemi); cB.set(KEYS[i+1].hemi); cA.lerp(cB,k); hemi.color.copy(cA);
+        cA.set(KEYS[i].gr); cB.set(KEYS[i+1].gr); cA.lerp(cB,k); hemi.groundColor.copy(cA);
+        flOff.intensity = KEYS[i].fl+(KEYS[i+1].fl-KEYS[i].fl)*k;
+        sun.intensity = KEYS[i].sun+(KEYS[i+1].sun-KEYS[i].sun)*k;
+        break;
+      }
+    }
+  }
+
+  function seg(t,a,b){ return Math.min(1,Math.max(0,(t-a)/(b-a))); }
+  function sm(k){ return k*k*(3-2*k); }
+
+  /* camera waypoints: [t, x, y, z, lookAtY offset] */
+  function camPath(t, time){
+    var x=0,y=0,z=8, ly=0, lz;
+    if(t<.16){ var k=sm(seg(t,0,.16)); z=8-2.2*k; x=-.4*k; y=.15*Math.sin(time/2600); }
+    else if(t<.22){ var k2=sm(seg(t,.16,.22)); x=-.4+(2.75)*k2; y=k2*1.15; z=5.8-4.0*k2; } /* dive toward screen */
+    else if(t<.46){ var k3=sm(seg(t,.22,.46)); x=Math.sin(k3*2.2)*3; y=5.5-2.5*k3; z=-14+(OFFICE_Z-10+14)*k3; ly=-2.2; }
+    else if(t<.66){ var k4=sm(seg(t,.46,.66)); x=Math.sin(k4*3)*1.2; y=.5; z=(OFFICE_Z-10)+((GLITCH_Z+6)-(OFFICE_Z-10))*k4; }
+    else if(t<.86){ var k5=sm(seg(t,.66,.86)); x=0; y=.3; z=(GLITCH_Z+6)+((FUT_Z+8)-(GLITCH_Z+6))*k5; }
+    else { var k6=sm(seg(t,.86,1)); x=0; y=.3+.4*k6; z=(FUT_Z+8)-3*k6; }
+    cam.position.set(x,y,z);
+    lz = z-10;
+    cam.lookAt(0, y+ly, lz);
+  }
+
+  /* overlays */
+  var acts=[
+    {el:document.getElementById('a0'),a:0.00,b:0.13},
+    {el:document.getElementById('a1'),a:0.25,b:0.42},
+    {el:document.getElementById('a2'),a:0.48,b:0.63},
+    {el:document.getElementById('a3'),a:0.68,b:0.84},
+    {el:document.getElementById('a4'),a:0.89,b:1.02}
+  ];
+  var scrubP=document.getElementById('scrubText');
+  scrubP.innerHTML=scrubP.textContent.split(' ').map(function(w){
+    var hl=(w==='translation'||w==='problem:')?' hl':'';
+    return '<span class="w'+hl+'">'+w+'</span>';
+  }).join(' ');
+  var words=scrubP.querySelectorAll('.w');
+  var srows=document.querySelectorAll('#a2 .srow');
+  var rail=document.getElementById('rail');
+  var aberr=document.getElementById('aberr');
+  var flash=document.getElementById('flash');
+  var progress=document.getElementById('progress');
+
+  function fade(act,t){
+    var f=0, IN=.04, OUT=.04;
+    if(t>act.a-IN&&t<act.b+OUT){ f=Math.min(seg(t,act.a-IN,act.a),1-seg(t,act.b,act.b+OUT)); }
+    act.el.style.opacity=f;
+    act.el.classList.toggle('on',f>.02);
+    act.el.classList.toggle('live',f>.5);
+  }
+
+  var maxScroll=1;
+  function measure(){ maxScroll=Math.max(1,document.body.scrollHeight-innerHeight); }
+  measure();
+  addEventListener('resize',function(){
+    cam.aspect=innerWidth/innerHeight; cam.updateProjectionMatrix();
+    renderer.setSize(innerWidth,innerHeight); measure();
+  });
+  renderer.setSize(innerWidth,innerHeight);
+
+  function frame(time){
+    var t=Math.min(1,(window.scrollY||0)/maxScroll);
+    progress.style.transform='scaleX('+t+')';
+    document.body.classList.toggle('lightui', (t>.22&&t<.48)||t>.8);
+
+    camPath(t,time);
+
+    /* glitch shake */
+    var g=(t>.46&&t<.62)?(1-Math.abs((t-.54)/.08))*.1:0;
+    if(g>0){ cam.position.x+=(Math.random()-.5)*g; cam.position.y+=(Math.random()-.5)*g; }
+
+    /* flash at the dive + at glitch exit */
+    var pf=seg(t,.205,.23); flash.style.opacity=(pf>0&&pf<1)?Math.sin(pf*Math.PI)*.85:0;
+
+    /* act 0 */
+    A0.visible=t<.24;
+    if(A0.visible){
+      drawScreen(Math.min(1,t/.1));
+      clouds.forEach(function(sp){ sp.position.x+=sp.userData.vx; if(sp.position.x>22)sp.position.x=-22; });
+      machine.rotation.y=-.38+Math.sin(time/3800)*.04;
+    }
+    /* office */
+    office.visible=t>.17&&t<.52;
+    /* cubes */
+    var ko=sm(seg(t,.5,.63));
+    cubes.forEach(function(cu,i){
+      cu.visible=t>.42&&t<.76;
+      if(!cu.visible)return;
+      cu.position.lerpVectors(cu.userData.chaos,cu.userData.order,ko);
+      if(g>0&&i%7===0){ cu.position.x+=(Math.random()-.5)*g*3; }
+      cu.rotation.x=(1-ko)*time/900; cu.rotation.y=(1-ko)*time/700;
+      var target=cu.userData.isRed?cRed:cBlue;
+      cu.material.color.copy(cGray).lerp(target,ko);
+    });
+    /* future */
+    fut.visible=t>.62; wl.visible=t>.8;
+    fut.children.forEach(function(orb){ if(orb.userData.fy!==undefined) orb.position.y+=Math.sin(time/1400+orb.userData.fy)*.0012; });
+    wl.rotation.y=Math.sin(time/2600)*.18;
+    wl.position.y=2.3+Math.sin(time/1800)*.08;
+
+    applyColors(t);
+
+    acts.forEach(function(a){ fade(a,t); });
+    var wp=seg(t,.27,.4), onC=Math.floor(wp*words.length);
+    for(var wi=0;wi<words.length;wi++){ words[wi].classList.toggle('on',wi<onC); }
+    var sp2=seg(t,.5,.61);
+    srows.forEach(function(r,i){ r.classList.toggle('show',sp2>(i+1)/(srows.length+1)); });
+    var rp=seg(t,.7,.84);
+    var maxX=Math.max(0,rail.scrollWidth-innerWidth*.9);
+    rail.style.transform='translateX('+(-rp*maxX)+'px)';
+    /* vhs aberration strongest in the office */
+    aberr.style.opacity=(t>.2&&t<.5)?.9:(t<.2?.35:0);
+
+    renderer.render(scene,cam);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  document.getElementById('skipBtn').addEventListener('click',function(e){
+    e.preventDefault(); window.scrollTo({top:maxScroll,behavior:'smooth'});
+  });
+  window.jumpEnd=function(e){ if(e)e.preventDefault(); window.scrollTo({top:maxScroll,behavior:'smooth'}); };
+})();
+
+(function(){
+  document.querySelectorAll('#a4 input, #a4 textarea').forEach(function(el){
+    el.addEventListener('blur',function(){ el.closest('.field').classList.toggle('filled',el.value.trim()!==''); });
+  });
+  var form=document.getElementById('form'); var msg=document.getElementById('formmsg');
+  if(!form) return;
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); msg.textContent='Sending...';
+    fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}})
+      .then(function(r){ if(r.ok){ form.reset(); msg.textContent='Got it. I read every one of these. Talk soon.'; } else { msg.textContent='Something broke. Give it a minute and try again.'; } })
+      .catch(function(){ msg.textContent='Something broke. Give it a minute and try again.'; });
+  });
+})();
+</script>
+</body>
+</html>
