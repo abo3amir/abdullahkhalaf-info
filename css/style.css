@@ -31,13 +31,11 @@
 
 :root {
   --cream: #f3ede2;
-  --cream-2: #ece3d3;
   --ink: #26221c;
   --ink-soft: #6f675c;
   --red: #7d2231;
   --red-2: #a03344;
-  --slate: #24425f;
-  --crt-green: #39ff6a;
+  --crt-green: #39ff6a; /* terminal text only */
   --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
   --mono: 'Space Mono', 'SFMono-Regular', Menlo, monospace;
@@ -117,7 +115,7 @@ body.lightui .brand .logo-ink { opacity: 1; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
   transition: color .4s, border-color .4s, background .4s;
 }
-.skip-pill:hover { border-color: var(--red-2); color: #ffd9a8; }
+.skip-pill:hover { border-color: var(--red-2); color: var(--cream); }
 body.lightui .skip-pill { color: var(--ink); border-color: rgba(38,34,28,.25); background: rgba(243,237,226,.35); }
 body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 
@@ -192,7 +190,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   color: rgba(243,237,226,.72); margin-bottom: 3.2vh;
   max-width: none; white-space: nowrap;
 }
-.era { color: #ffd9a8; }
+.era { color: rgba(243,237,226,.62); }
 .era.ink { color: var(--red); }
 
 .display {
@@ -200,8 +198,10 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   font-size: clamp(46px, 7.4vw, 124px);
   line-height: .98; letter-spacing: -.015em;
   text-wrap: balance;
+  text-shadow: 0 0 30px rgba(243,237,226,.16), 0 2px 44px rgba(0,0,0,.5);
 }
-.display em { font-style: italic; color: #ffd9a8; }
+#future .display { text-shadow: none; }
+.display em { font-style: italic; color: var(--cream); }
 .beat-hero .display { max-width: 11ch; text-shadow: 0 2px 44px rgba(0,0,0,.55); }
 
 .display-2 {
@@ -210,7 +210,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   line-height: 1.02; letter-spacing: -.012em; max-width: 15ch;
   text-wrap: balance;
 }
-.display-2 em { font-style: italic; color: #ffd9a8; }
+.display-2 em { font-style: italic; color: var(--cream); opacity: .92; }
 
 .sub {
   margin-top: 3.4vh; max-width: 44ch;
@@ -238,7 +238,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 .line-xl {
   font-family: var(--serif); font-weight: 600;
   font-size: clamp(32px, 4.4vw, 74px); line-height: 1.08; max-width: 16ch;
-  text-shadow: 0 2px 40px rgba(0,0,0,.72);
+  text-shadow: 0 0 26px rgba(243,237,226,.14), 0 2px 40px rgba(0,0,0,.72);
   text-wrap: balance;
 }
 .line-xl em.accent { font-style: italic; color: var(--red-2); }
