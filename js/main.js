@@ -163,19 +163,25 @@
       order: seq('order')
     };
 
-    // scene windows on the 0–100 master timeline
+    // scene windows on the 0–100 master timeline.
+    // fEnd trims a sequence that goes static in its tail.
     var SCENES = [
       { key: 'hero',     a: 0.0,  b: 22.0 },
-      { key: 'cubicles', a: 22.0, b: 36.75 },
-      { key: 'office',   a: 36.75, b: 50.75 },
-      { key: 'storm',    a: 50.75, b: 66.5 },
-      { key: 'order',    a: 65.3,  b: 88.0 } // overlaps storm: crossfade
+      { key: 'cubicles', a: 22.0, b: 38.0 },
+      { key: 'office',   a: 38.0, b: 52.0 },
+      { key: 'storm',    a: 52.0, b: 63.6, fEnd: 50 },
+      { key: 'order',    a: 63.9, b: 88.0 } // emerges from the blink after the gap line
     ];
     // hero frames only scrub during the dive (8 → 22)
     var HERO_SCRUB_START = 8.0;
 
-    var CRT_RECT = { x: 0.695, y: 0.276, w: 0.152, h: 0.270 }; // normalized, tuned to the hero frame
-    var HERO_ANCHOR = { x: 0.770, y: 0.410 }; // center of the CRT screen: dive zooms into it
+    // every era transition dives toward that era's screen: zoom anchors per scene
+    var ANCHORS = {
+      hero:     { x: 0.770, y: 0.410 },
+      cubicles: { x: 0.500, y: 0.480 }, // refined after the cubicle frames land
+      office:   { x: 0.640, y: 0.420 },
+      storm:    { x: 0.500, y: 0.500 }
+    };
 
     var CACHE_VER = MANIFEST._v ? '?v=' + MANIFEST._v : '';
 
@@ -212,8 +218,8 @@
     var DPR = Math.min(window.devicePixelRatio || 1, 1.6);
     var cw = 0, ch = 0;
     var dirty = true;
-    var crtFade = { v: 0 };
-    var state = { p: 0, heroZoom: 1 };
+    var state = { p: 0, zHero: 1, zCub: 1, zOff: 1, zStorm: 1 };
+    var ZOOM_KEYS = { hero: 'zHero', cubicles: 'zCub', office: 'zOff', storm: 'zStorm' };
 
     function resize() {
       cw = window.innerWidth; ch = window.innerHeight;
@@ -221,7 +227,6 @@
       canvas.height = Math.round(ch * DPR);
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
       ctx.imageSmoothingEnabled = true;
-      placeCRT();
       dirty = true;
     }
 
@@ -234,20 +239,26 @@
       return { x: X0 - ax * iw * s, y: Y0 - ay * ih * s, w: iw * s, h: ih * s };
     }
 
-    function frameFor(s, t) {
+    function frameFor(s, t, fEnd) {
       if (!s.ready || !s.count) return s.poster;
-      var i = Math.round(t * (s.count - 1));
-      if (i < 0) i = 0; if (i > s.count - 1) i = s.count - 1;
+      var last = Math.min(fEnd || s.count, s.count) - 1;
+      var i = Math.round(t * last);
+      if (i < 0) i = 0; if (i > last) i = last;
       var img = s.imgs[i];
       return (img && img.complete && img.naturalWidth) ? img : s.poster;
     }
 
-    function drawScene(key, t, alpha) {
+    function drawScene(key, t, alpha, fEnd) {
       var s = SEQS[key];
-      var img = frameFor(s, t);
+      var img = frameFor(s, t, fEnd);
       if (!img) return;
       var zoom = 1, ax = 0.5, ay = 0.5;
-      if (key === 'hero') { zoom = state.heroZoom; ax = HERO_ANCHOR.x; ay = HERO_ANCHOR.y; }
+      var zk = ZOOM_KEYS[key];
+      if (zk) {
+        zoom = state[zk];
+        var an = ANCHORS[key];
+        if (an) { ax = an.x; ay = an.y; }
+      }
       var r = coverPlacement(img, zoom, ax, ay);
       ctx.globalAlpha = alpha;
       ctx.drawImage(img, r.x, r.y, r.w, r.h);
@@ -282,61 +293,10 @@
           alpha = (p - scn.a) / Math.max(0.001, prev.b - scn.a);
           if (alpha < 0) alpha = 0; if (alpha > 1) alpha = 1;
         }
-        drawScene(scn.key, t, alpha);
+        drawScene(scn.key, t, alpha, scn.fEnd);
       }
-
-      // CRT terminal overlay: intro fade-in × scroll fade-out, so the
-      // intro and the scrub can never fight over its opacity.
-      var pf = p <= 8 ? 1 : p >= 9.6 ? 0 : 1 - (p - 8) / 1.6;
-      var co = crtFade.v * pf;
-      crt.style.opacity = co;
-      crt.style.visibility = co > 0.01 ? 'visible' : 'hidden';
     }
     gsap.ticker.add(render);
-
-    /* ----- CRT terminal ----- */
-    var crt = document.getElementById('crt');
-    var crtText = document.getElementById('crtText');
-    function placeCRT() {
-      // reference frame: the hero poster/frames (all share aspect)
-      var img = SEQS.hero.poster || (SEQS.hero.ready ? SEQS.hero.imgs[0] : null);
-      if (!img || !img.naturalWidth) return;
-      var r = coverPlacement(img, 1, 0.5, 0.5);
-      var x = r.x + CRT_RECT.x * r.w;
-      var y = r.y + CRT_RECT.y * r.h;
-      var w = CRT_RECT.w * r.w;
-      var h = CRT_RECT.h * r.h;
-      crt.style.left = x + 'px';
-      crt.style.top = y + 'px';
-      crt.style.width = w + 'px';
-      crt.style.height = h + 'px';
-      crt.style.setProperty('--crt-fs', Math.max(8, w / 26) + 'px');
-      crtText.style.fontSize = Math.max(8, w / 26) + 'px';
-    }
-
-    var BOOT = [
-      '> loading business_as_usual',
-      '> reports........ BY HAND',
-      '> follow-ups..... LOST',
-      '> knowledge...... IN HEADS',
-      '> ERROR: TOO SLOW'
-    ];
-    function typeBoot() {
-      var li = 0, ci = 0, out = '';
-      function tick() {
-        if (li >= BOOT.length) {
-          crtText.innerHTML = out + '\n> <span class="cursor">█</span>';
-          return;
-        }
-        var line = BOOT[li];
-        ci++;
-        if (ci >= line.length) { out += line + '\n'; li++; ci = 0; }
-        crtText.innerHTML = out + line.slice(0, ci) + '<span class="cursor">█</span>';
-        var delay = ci === 0 ? 340 : 22 + Math.random() * 30;
-        setTimeout(tick, delay);
-      }
-      tick();
-    }
 
     /* ----- word reveals ----- */
     function splitWords(el) {
@@ -395,7 +355,7 @@
     }
 
     /* Scene 0 — hold, then the dive (8–22) */
-    tl.to(state, { heroZoom: 1.9, duration: 3.4, ease: 'power2.in' }, 18.6);
+    tl.to(state, { zHero: 1.9, duration: 3.4, ease: 'power2.in' }, 18.6);
 
     // hero text: present from load (revealed by intro), exits as the dive starts
     tl.to('.beat-hero .hint', { opacity: 0, duration: 0.7 }, 7.2);
@@ -417,30 +377,40 @@
     tl.to('.glow', { opacity: 0, duration: 1.0 }, 22.05);
     tl.to('.aberr', { opacity: 0, duration: 1.4 }, 22.2);
 
-    /* Scene 2 — 1995 (22–36.75) */
-    beatIn('.beat-a', 24.0, { hold: 4.6 });
-    beatIn('.beat-b', 30.4, { hold: 3.8 });
+    /* Scene 2 — 1995, the cubicle (22–38).
+       The orbit plays out, then the camera dives toward its screen:
+       same portal language as the hero dive, smaller flash. */
+    beatIn('.beat-a', 24.0, { hold: 4.4 });
+    beatIn('.beat-b', 30.0, { hold: 3.6 });
+    tl.to(state, { zCub: 1.6, duration: 2.8, ease: 'power2.in' }, 35.2);
+    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.7, duration: 2.2, ease: 'power2.in' }, 35.6);
+    tl.fromTo('.flash', { opacity: 0 }, { opacity: 0.92, duration: 0.5, ease: 'power3.in' }, 37.5);
+    tl.to('.flash', { opacity: 0, duration: 1.1, ease: 'power2.out' }, 38.05);
+    tl.to('.glow', { opacity: 0, duration: 0.9 }, 38.05);
 
-    // era transition dip: cubicles → office
-    tl.fromTo('.veil', { opacity: 0 }, { opacity: 1, duration: 1.05, ease: 'power2.in' }, 35.55);
-    tl.to('.veil', { opacity: 0, duration: 1.2, ease: 'power2.out' }, 36.8);
+    /* Scene 3 — 2015, the chatbot screen (38–52). Same portal exit. */
+    beatIn('.beat-c', 39.8, { hold: 4.2 });
+    beatIn('.beat-d', 45.4, { hold: 3.8 });
+    tl.to(state, { zOff: 1.5, duration: 2.6, ease: 'power2.in' }, 49.4);
+    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.6, duration: 2.0, ease: 'power2.in' }, 49.8);
+    tl.fromTo('.flash', { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: 'power3.in' }, 51.5);
+    tl.to('.flash', { opacity: 0, duration: 1.1, ease: 'power2.out' }, 52.05);
+    tl.to('.glow', { opacity: 0, duration: 0.9 }, 52.05);
 
-    /* Scene 3 — 2015 (36.75–50.75) */
-    beatIn('.beat-c', 38.6, { hold: 4.4 });
-    beatIn('.beat-d', 44.8, { hold: 3.9 });
+    /* Scene 4 — the storm (52–63.6), gently zooming so it never sits still */
+    tl.to(state, { zStorm: 1.14, duration: 11.6, ease: 'none' }, 52);
+    tl.fromTo('.aberr', { opacity: 0 }, { opacity: 0.35, duration: 3 }, 53);
+    beatIn('.beat-e', 53.2, { hold: 2.9 });
+    beatIn('.beat-f', 57.0, { hold: 2.9 });
+    beatIn('.beat-g', 60.6, { hold: 2.4 });
+    tl.to('.aberr', { opacity: 0, duration: 1.6 }, 62.4);
 
-    tl.fromTo('.veil', { opacity: 0 }, { opacity: 1, duration: 1.05, ease: 'power2.in' }, 49.55);
-    tl.to('.veil', { opacity: 0, duration: 1.2, ease: 'power2.out' }, 50.8);
+    // the line lands, the world blinks dark, and order emerges from it
+    tl.fromTo('.veil', { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.in' }, 63.1);
+    tl.to('.veil', { opacity: 0, duration: 1.6, ease: 'power2.out' }, 64.4);
 
-    /* Scene 4 — the storm (50.75–66.5) */
-    tl.fromTo('.aberr', { opacity: 0 }, { opacity: 0.4, duration: 3 }, 52);
-    beatIn('.beat-e', 52.4, { hold: 3.4 });
-    beatIn('.beat-f', 57.4, { hold: 3.4 });
-    beatIn('.beat-g', 62.2, { hold: 3.2 });
-    tl.to('.aberr', { opacity: 0, duration: 2.4 }, 65.4);
-
-    /* Scene 5 — the turn (order clip crossfades in around 65.3–66.5) */
-    beatIn('.beat-turn', 68.2, { hold: 4.6 });
+    /* Scene 5 — the turn (63.9–88) */
+    beatIn('.beat-turn', 67.4, { hold: 5.0 });
 
     // pillars: one at a time, as order forms
     (function () {
@@ -554,7 +524,6 @@
     });
     gsap.set(heroWords, { yPercent: 112 });
     gsap.set(heroBeats.querySelectorAll('.kicker, .sub, .hint'), { opacity: 0, y: 24 });
-    gsap.set('#crt', { opacity: 0 });
 
     function setLoad(f) {
       ldLine.style.strokeDashoffset = String(LD_LEN * (1 - f));
@@ -568,15 +537,12 @@
     function reveal() {
       if (revealed) return;
       revealed = true;
-      placeCRT();
       setLoad(1);
       var intro = gsap.timeline();
       intro.to('#ld-end', { opacity: 1, duration: 0.3 }, 0);
       intro.fromTo('#ld-ring', { opacity: 0, scale: 0.4, transformOrigin: 'center' }, { opacity: 1, scale: 1, duration: 0.5, ease: 'back.out(2)' }, 0.05);
       intro.to('#loader', { opacity: 0, duration: 0.9, ease: 'power2.inOut' }, 0.55);
       intro.add(function () { loader.classList.add('done'); loader.style.display = 'none'; }, 1.5);
-      intro.to(crtFade, { v: 1, duration: 1.4, ease: 'power2.out', onUpdate: function () { dirty = true; } }, 0.8);
-      intro.add(typeBoot, 1.35);
       intro.to(heroWords, {
         yPercent: 0, duration: 1.6, ease: 'power3.out', stagger: 0.085
       }, 0.9);

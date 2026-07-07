@@ -18,27 +18,14 @@
   src: url('../assets/fonts/Outfit-var.woff2') format('woff2');
   font-weight: 100 900; font-style: normal; font-display: swap;
 }
-@font-face {
-  font-family: 'Space Mono';
-  src: url('../assets/fonts/SpaceMono-400.woff2') format('woff2');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'Space Mono';
-  src: url('../assets/fonts/SpaceMono-700.woff2') format('woff2');
-  font-weight: 700; font-style: normal; font-display: swap;
-}
-
 :root {
   --cream: #f3ede2;
   --ink: #26221c;
   --ink-soft: #6f675c;
   --red: #7d2231;
   --red-2: #a03344;
-  --crt-green: #39ff6a; /* terminal text only */
   --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --sans: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'Space Mono', 'SFMono-Regular', Menlo, monospace; /* CRT terminal only */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -150,27 +137,6 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   background: repeating-linear-gradient(0deg, rgba(243,240,230,.2) 0 2px, transparent 2px 5px);
 }
 
-/* CRT terminal overlay (positioned by JS over the screen in the hero frame) */
-.crt {
-  position: absolute; z-index: 3; overflow: hidden;
-  border-radius: 4% / 6%;
-  background: radial-gradient(ellipse at center, rgba(6,8,7,.42) 0%, rgba(3,5,4,.66) 82%);
-  box-shadow: inset 0 0 30px rgba(0,0,0,.7);
-  transform: rotate(4.5deg);
-}
-.crt::after {
-  content: ''; position: absolute; inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(0,0,0,.30) 0 2px, transparent 2px 4px);
-}
-.crt pre {
-  font-family: var(--mono); color: var(--crt-green);
-  padding: 7% 9%; white-space: pre-wrap;
-  font-size: var(--crt-fs, 13px); line-height: 1.75;
-  text-shadow: 0 0 7px rgba(57,255,106,.75);
-}
-.crt .cursor { animation: blink .8s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0 } }
-
 /* arrival brand mark (scene 5 → 6 handoff) */
 .arrival-mark {
   position: absolute; z-index: 4; left: 50%; top: 50%;
@@ -259,7 +225,10 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   text-shadow: 0 0 26px rgba(243,237,226,.14), 0 2px 40px rgba(0,0,0,.72);
   text-wrap: balance;
 }
-.line-xl em.accent { font-style: italic; color: var(--red-2); }
+.line-xl em.accent {
+  font-style: italic; color: var(--cream);
+  text-shadow: 0 0 34px rgba(243,237,226,.22), 0 2px 40px rgba(0,0,0,.75);
+}
 .soft { color: rgba(243,237,226,.55); }
 
 .beat-e, .beat-f, .beat-g { align-items: center; text-align: center; }
@@ -380,7 +349,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 body.chapters #loader { display: none; }
 body.chapters #journey { height: auto; }
 body.chapters .stage { position: static; height: auto; overflow: visible; }
-body.chapters #world, body.chapters .fx, body.chapters .crt, body.chapters .arrival-mark { display: none; }
+body.chapters #world, body.chapters .fx, body.chapters .arrival-mark { display: none; }
 
 body.chapters .beat {
   position: relative; inset: auto; visibility: visible; opacity: 1; pointer-events: auto;
