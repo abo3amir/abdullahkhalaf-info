@@ -14,9 +14,9 @@
   font-weight: 100 900; font-style: italic; font-display: swap;
 }
 @font-face {
-  font-family: 'Instrument Sans';
-  src: url('../assets/fonts/InstrumentSans-var.woff2') format('woff2');
-  font-weight: 400 700; font-style: normal; font-display: swap;
+  font-family: 'Outfit';
+  src: url('../assets/fonts/Outfit-var.woff2') format('woff2');
+  font-weight: 100 900; font-style: normal; font-display: swap;
 }
 @font-face {
   font-family: 'Space Mono';
@@ -37,8 +37,8 @@
   --red-2: #a03344;
   --crt-green: #39ff6a; /* terminal text only */
   --serif: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --sans: 'Instrument Sans', 'Helvetica Neue', Arial, sans-serif;
-  --mono: 'Space Mono', 'SFMono-Regular', Menlo, monospace;
+  --sans: 'Outfit', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'Space Mono', 'SFMono-Regular', Menlo, monospace; /* CRT terminal only */
 }
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -72,7 +72,7 @@ a { color: inherit; }
 #ld-line { stroke-dasharray: 208; stroke-dashoffset: 208; }
 #ld-end, #ld-ring { opacity: 0; transform-origin: center; transform-box: fill-box; }
 .loader-line {
-  font-family: var(--mono); font-size: 12px; letter-spacing: .18em;
+  font-family: var(--sans); font-weight: 500; font-size: 12px; letter-spacing: .18em;
   color: var(--ink-soft); text-transform: lowercase;
 }
 #loader.done { pointer-events: none; }
@@ -107,7 +107,7 @@ body.lightui .brand .logo-ink { opacity: 1; }
 
 .skip-pill {
   pointer-events: auto;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
   color: var(--cream); text-decoration: none;
   border: 1px solid rgba(243,237,226,.28); border-radius: 99px;
   padding: 10px 18px;
@@ -185,7 +185,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 .beat > * { max-width: 30ch; }
 
 .kicker, .era {
-  font-family: var(--mono); font-size: clamp(10px, .85vw, 12.5px);
+  font-family: var(--sans); font-weight: 500; font-size: clamp(10px, .85vw, 12.5px);
   letter-spacing: .24em; text-transform: uppercase;
   color: rgba(243,237,226,.72); margin-bottom: 3.2vh;
   max-width: none; white-space: nowrap;
@@ -221,7 +221,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 
 .hint {
   position: absolute; bottom: 5vh; left: clamp(22px, 6vw, 90px);
-  font-family: var(--mono); font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .22em; text-transform: uppercase;
   color: rgba(243,237,226,.62); animation: hint-pulse 2.4s ease-in-out infinite;
   max-width: none; white-space: nowrap;
 }
@@ -265,7 +265,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
   padding-inline: clamp(2px, .6vw, 12px); padding-bottom: 12px;
 }
-.pillar .idx { font-family: var(--mono); font-size: 11px; letter-spacing: .2em; color: var(--red-2); }
+.pillar .idx { font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .2em; color: var(--red-2); }
 .pillar h3 {
   font-family: var(--serif); font-weight: 600;
   font-size: clamp(19px, 1.75vw, 28px); margin: 1.4vh 0 1.1vh; line-height: 1.12;
@@ -299,7 +299,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 }
 .os-line strong { font-weight: 600; font-style: italic; }
 .os-ask {
-  font-family: var(--mono); font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
   color: var(--red); text-decoration: none; border-bottom: 1px solid rgba(125,34,49,.4);
   padding-bottom: 3px; transition: border-color .3s, color .3s;
 }
@@ -317,7 +317,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 .field { position: relative; margin-bottom: 42px; border-bottom: 1px solid rgba(38,34,28,.32); }
 .field label {
   position: absolute; left: 0; top: 12px;
-  font-family: var(--mono); font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; font-size: 12px; letter-spacing: .12em; text-transform: uppercase;
   color: var(--ink-soft); pointer-events: none;
   transition: transform .3s ease, font-size .3s ease, color .3s ease;
 }
@@ -340,13 +340,13 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 }
 .send:hover { transform: scale(1.045); background: var(--red-2); }
 .send:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
-.formmsg { margin-top: 22px; font-family: var(--mono); font-size: 13px; color: var(--red); min-height: 22px; }
+.formmsg { margin-top: 22px; font-family: var(--sans); font-weight: 500; font-size: 13px; color: var(--red); min-height: 22px; }
 
 .site-foot {
   margin-top: 13vh; padding: 3.5vh 0 1vh;
   border-top: 1px solid rgba(38,34,28,.18);
   display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-  font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .1em; text-transform: uppercase;
   color: var(--ink-soft);
 }
 
