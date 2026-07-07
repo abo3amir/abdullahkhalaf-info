@@ -316,6 +316,10 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   font-size: clamp(18px, 1.7vw, 25px); line-height: 1.42;
   color: var(--ink); margin-bottom: 2.1vh;
 }
+.os-lead {
+  font-size: clamp(23px, 2.3vw, 36px); font-weight: 600; line-height: 1.28;
+  text-wrap: balance;
+}
 .os-line strong { font-weight: 600; font-style: italic; }
 .os-ask {
   font-family: var(--sans); font-weight: 500; font-size: 12.5px; letter-spacing: .14em; text-transform: uppercase;
