@@ -163,14 +163,15 @@
       order: seq('order')
     };
 
-    // scene windows on the 0–100 master timeline.
-    // fEnd trims a sequence that goes static in its tail.
+    // scene windows on the 0–100 master timeline. Overlapping windows
+    // crossfade on the canvas: every screen-dive lands softly, no flash.
+    // fStart/fEnd trim a sequence's dead frames.
     var SCENES = [
-      { key: 'hero',     a: 0.0,  b: 22.0 },
-      { key: 'cubicles', a: 22.0, b: 38.0 },
-      { key: 'office',   a: 38.0, b: 52.0 },
-      { key: 'storm',    a: 52.0, b: 63.6, fEnd: 50 },
-      { key: 'order',    a: 63.9, b: 88.0 } // emerges from the blink after the gap line
+      { key: 'hero',     a: 0.0,   b: 22.6 },
+      { key: 'cubicles', a: 21.8,  b: 38.5 },
+      { key: 'office',   a: 37.7,  b: 52.5 },
+      { key: 'storm',    a: 51.7,  b: 63.9, fEnd: 50 },
+      { key: 'order',    a: 64.05, b: 88.0, fStart: 24 } // lands where the papers start organizing
     ];
     // hero frames only scrub during the dive (8 → 22)
     var HERO_SCRUB_START = 8.0;
@@ -178,7 +179,7 @@
     // every era transition dives toward that era's screen: zoom anchors per scene
     var ANCHORS = {
       hero:     { x: 0.770, y: 0.410 },
-      cubicles: { x: 0.480, y: 0.450 }, // the green CRT at the end of the orbit
+      cubicles: { x: 0.520, y: 0.310 }, // the red terminal at the end of the orbit
       office:   { x: 0.600, y: 0.380 }, // the chat window at the end of the glide
       storm:    { x: 0.500, y: 0.500 }
     };
@@ -239,18 +240,19 @@
       return { x: X0 - ax * iw * s, y: Y0 - ay * ih * s, w: iw * s, h: ih * s };
     }
 
-    function frameFor(s, t, fEnd) {
+    function frameFor(s, t, fStart, fEnd) {
       if (!s.ready || !s.count) return s.poster;
+      var first = fStart || 0;
       var last = Math.min(fEnd || s.count, s.count) - 1;
-      var i = Math.round(t * last);
-      if (i < 0) i = 0; if (i > last) i = last;
+      var i = first + Math.round(t * (last - first));
+      if (i < first) i = first; if (i > last) i = last;
       var img = s.imgs[i];
       return (img && img.complete && img.naturalWidth) ? img : s.poster;
     }
 
-    function drawScene(key, t, alpha, fEnd) {
+    function drawScene(key, t, alpha, fStart, fEnd) {
       var s = SEQS[key];
-      var img = frameFor(s, t, fEnd);
+      var img = frameFor(s, t, fStart, fEnd);
       if (!img) return;
       var zoom = 1, ax = 0.5, ay = 0.5;
       var zk = ZOOM_KEYS[key];
@@ -293,7 +295,7 @@
           alpha = (p - scn.a) / Math.max(0.001, prev.b - scn.a);
           if (alpha < 0) alpha = 0; if (alpha > 1) alpha = 1;
         }
-        drawScene(scn.key, t, alpha, scn.fEnd);
+        drawScene(scn.key, t, alpha, scn.fStart, scn.fEnd);
       }
     }
     gsap.ticker.add(render);
@@ -362,40 +364,27 @@
     tl.to('.beat-hero', { opacity: 0, y: -46, duration: 1.6, ease: 'power2.in' }, 8.6);
     tl.set('.beat-hero', { visibility: 'hidden' }, 10.4);
 
-    // dive fx
+    // dive fx: a soft light swell and aberration carry the hand-off, no flash
     tl.fromTo('.aberr', { opacity: 0 }, { opacity: 0.9, duration: 5.5, ease: 'power1.in' }, 15.5);
     tl.fromTo('.glow', { opacity: 0 }, { opacity: 1, duration: 4.2, ease: 'power2.in' }, 17.4);
-    tl.fromTo('.scanjitter', { opacity: 0 }, { opacity: 0.85, duration: 0.5 }, 21.2);
-    tl.to('.scanjitter', {
-      keyframes: [{ y: -14 }, { y: 9 }, { y: -6 }, { y: 12 }, { y: 0 }],
-      duration: 1.2, ease: 'steps(5)'
-    }, 21.2);
-    tl.fromTo('.flash', { opacity: 0 }, { opacity: 1, duration: 0.55, ease: 'power3.in' }, 21.45);
-    // the cut hides here: hero → cubicles at p=22
-    tl.to('.flash', { opacity: 0, duration: 1.3, ease: 'power2.out' }, 22.05);
-    tl.to('.scanjitter', { opacity: 0, duration: 0.6 }, 22.3);
-    tl.to('.glow', { opacity: 0, duration: 1.0 }, 22.05);
+    tl.to('.glow', { opacity: 0, duration: 1.2 }, 22.2);
     tl.to('.aberr', { opacity: 0, duration: 1.4 }, 22.2);
 
     /* Scene 2 — 1995, the cubicle (22–38).
        The orbit plays out, then the camera dives toward its screen:
-       same portal language as the hero dive, smaller flash. */
+       same portal language as the hero dive, softer. */
     beatIn('.beat-a', 24.0, { hold: 4.4 });
     beatIn('.beat-b', 30.0, { hold: 3.6 });
-    tl.to(state, { zCub: 1.6, duration: 2.8, ease: 'power2.in' }, 35.2);
-    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.7, duration: 2.2, ease: 'power2.in' }, 35.6);
-    tl.fromTo('.flash', { opacity: 0 }, { opacity: 0.92, duration: 0.5, ease: 'power3.in' }, 37.5);
-    tl.to('.flash', { opacity: 0, duration: 1.1, ease: 'power2.out' }, 38.05);
-    tl.to('.glow', { opacity: 0, duration: 0.9 }, 38.05);
+    tl.to(state, { zCub: 1.6, duration: 3.0, ease: 'power2.in' }, 35.2);
+    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.7, duration: 2.4, ease: 'power2.in' }, 35.6);
+    tl.to('.glow', { opacity: 0, duration: 1.2 }, 38.3);
 
     /* Scene 3 — 2015, the chatbot screen (38–52). Same portal exit. */
     beatIn('.beat-c', 39.8, { hold: 4.2 });
     beatIn('.beat-d', 45.4, { hold: 3.8 });
-    tl.to(state, { zOff: 1.5, duration: 2.6, ease: 'power2.in' }, 49.4);
-    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.6, duration: 2.0, ease: 'power2.in' }, 49.8);
-    tl.fromTo('.flash', { opacity: 0 }, { opacity: 0.85, duration: 0.5, ease: 'power3.in' }, 51.5);
-    tl.to('.flash', { opacity: 0, duration: 1.1, ease: 'power2.out' }, 52.05);
-    tl.to('.glow', { opacity: 0, duration: 0.9 }, 52.05);
+    tl.to(state, { zOff: 1.5, duration: 2.8, ease: 'power2.in' }, 49.4);
+    tl.fromTo('.glow', { opacity: 0 }, { opacity: 0.6, duration: 2.2, ease: 'power2.in' }, 49.8);
+    tl.to('.glow', { opacity: 0, duration: 1.2 }, 52.3);
 
     /* Scene 4 — the storm (52–63.6), gently zooming so it never sits still */
     tl.to(state, { zStorm: 1.14, duration: 11.6, ease: 'none' }, 52);
@@ -405,12 +394,13 @@
     beatIn('.beat-g', 60.6, { hold: 2.4 });
     tl.to('.aberr', { opacity: 0, duration: 1.6 }, 62.4);
 
-    // the line lands, the world blinks dark, and order emerges from it
-    tl.fromTo('.veil', { opacity: 0 }, { opacity: 1, duration: 1.1, ease: 'power2.in' }, 63.1);
-    tl.to('.veil', { opacity: 0, duration: 1.6, ease: 'power2.out' }, 64.4);
+    // the line lands, the world blinks dark, and reopens on papers already
+    // organizing: the scene swap happens only while the veil is fully black
+    tl.fromTo('.veil', { opacity: 0 }, { opacity: 1, duration: 1.0, ease: 'power2.in' }, 62.9);
+    tl.to('.veil', { opacity: 0, duration: 1.55, ease: 'power2.out' }, 64.35);
 
-    /* Scene 5 — the turn (63.9–88) */
-    beatIn('.beat-turn', 67.4, { hold: 5.0 });
+    /* Scene 5 — the turn (64.05–88) */
+    beatIn('.beat-turn', 66.2, { hold: 5.0 });
 
     // pillars: one at a time, as order forms
     (function () {
