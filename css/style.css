@@ -100,6 +100,11 @@ a { color: inherit; }
   pointer-events: none;
 }
 .brand { pointer-events: auto; display: block; position: relative; width: clamp(140px, 14vw, 190px); }
+.brand::after {
+  content: ''; display: block; height: 1px; width: 52%; margin-top: 7px;
+  background: linear-gradient(90deg, rgba(160,51,68,.55), rgba(160,51,68,0));
+  opacity: .45;
+}
 .brand .logo { width: 100%; height: auto; display: block; transition: opacity .6s ease; }
 .brand .logo-ink { position: absolute; inset: 0; opacity: 0; }
 body.lightui .brand .logo-cream { opacity: 0; }
