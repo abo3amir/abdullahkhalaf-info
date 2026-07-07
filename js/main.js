@@ -178,8 +178,8 @@
     // every era transition dives toward that era's screen: zoom anchors per scene
     var ANCHORS = {
       hero:     { x: 0.770, y: 0.410 },
-      cubicles: { x: 0.500, y: 0.480 }, // refined after the cubicle frames land
-      office:   { x: 0.640, y: 0.420 },
+      cubicles: { x: 0.480, y: 0.450 }, // the green CRT at the end of the orbit
+      office:   { x: 0.600, y: 0.380 }, // the chat window at the end of the glide
       storm:    { x: 0.500, y: 0.500 }
     };
 
