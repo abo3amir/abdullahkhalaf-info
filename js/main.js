@@ -174,14 +174,16 @@
     // hero frames only scrub during the dive (8 → 22)
     var HERO_SCRUB_START = 8.0;
 
-    var CRT_RECT = { x: 0.704, y: 0.326, w: 0.120, h: 0.246 }; // normalized, tuned to the hero frame
-    var HERO_ANCHOR = { x: 0.763, y: 0.449 }; // center of the CRT screen: dive zooms into it
+    var CRT_RECT = { x: 0.695, y: 0.276, w: 0.152, h: 0.270 }; // normalized, tuned to the hero frame
+    var HERO_ANCHOR = { x: 0.770, y: 0.410 }; // center of the CRT screen: dive zooms into it
+
+    var CACHE_VER = MANIFEST._v ? '?v=' + MANIFEST._v : '';
 
     function loadPoster(key, cb) {
       var img = new Image();
       img.onload = function () { SEQS[key].poster = img; if (cb) cb(); dirty = true; };
       img.onerror = function () { if (cb) cb(); };
-      img.src = 'assets/img/poster-' + key + '.webp';
+      img.src = 'assets/img/poster-' + key + '.webp' + CACHE_VER;
     }
 
     function loadSeq(key, onProgress) {
@@ -199,7 +201,7 @@
             var img = new Image();
             img.onload = mark;
             img.onerror = mark;
-            img.src = s.path + String(idx + 1).padStart(s.pad, '0') + s.ext;
+            img.src = s.path + String(idx + 1).padStart(s.pad, '0') + s.ext + CACHE_VER;
             s.imgs[idx] = img;
           })(i);
         }

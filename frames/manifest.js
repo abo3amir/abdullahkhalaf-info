@@ -1,5 +1,6 @@
 /* generated from clip extraction — 12fps, 1600px WebP */
 window.FRAME_MANIFEST = {
+  _v: 2, /* bump when any sequence is re-rendered: busts browser cache */
   hero:     { count: 97, pad: 4, ext: '.webp' },
   cubicles: { count: 73, pad: 4, ext: '.webp' },
   office:   { count: 73, pad: 4, ext: '.webp' },

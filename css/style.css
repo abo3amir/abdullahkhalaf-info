@@ -135,7 +135,7 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 .fx { position: absolute; inset: 0; pointer-events: none; }
 .glow {
   opacity: 0;
-  background: radial-gradient(ellipse at 62% 46%, rgba(57,255,106,.32) 0%, rgba(57,255,106,.10) 34%, transparent 66%);
+  background: radial-gradient(ellipse at 74% 42%, rgba(243,237,226,.30) 0%, rgba(243,237,226,.10) 36%, transparent 68%);
 }
 .aberr {
   opacity: 0;
@@ -144,19 +144,19 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
 }
 .veil { opacity: 0; background: #060509; }
 .wash { opacity: 0; background: var(--cream); }
-.flash { opacity: 0; background: #eafff0; }
+.flash { opacity: 0; background: #f7f2e7; }
 .scanjitter {
   opacity: 0; mix-blend-mode: overlay;
-  background: repeating-linear-gradient(0deg, rgba(160,255,190,.22) 0 2px, transparent 2px 5px);
+  background: repeating-linear-gradient(0deg, rgba(243,240,230,.2) 0 2px, transparent 2px 5px);
 }
 
 /* CRT terminal overlay (positioned by JS over the screen in the hero frame) */
 .crt {
   position: absolute; z-index: 3; overflow: hidden;
   border-radius: 4% / 6%;
-  background: radial-gradient(ellipse at center, rgba(8,42,24,.88) 0%, rgba(4,22,13,.94) 78%);
-  box-shadow: inset 0 0 34px rgba(0,0,0,.85), inset 0 0 6px rgba(57,255,106,.25);
-  transform: rotate(-2.4deg) skewY(-1deg);
+  background: radial-gradient(ellipse at center, rgba(6,8,7,.42) 0%, rgba(3,5,4,.66) 82%);
+  box-shadow: inset 0 0 30px rgba(0,0,0,.7);
+  transform: rotate(4.5deg);
 }
 .crt::after {
   content: ''; position: absolute; inset: 0;
