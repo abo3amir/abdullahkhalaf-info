@@ -272,18 +272,19 @@ body.lightui .skip-pill:hover { color: var(--red); border-color: var(--red); }
   grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 2vw, 34px);
 }
 .pillar {
-  border-top: 1px solid rgba(243,237,226,.22);
-  padding-top: 2.2vh;
-  background: linear-gradient(180deg, rgba(10,9,12,.32), transparent 78%);
-  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
-  padding-inline: clamp(2px, .6vw, 12px); padding-bottom: 12px;
+  background: rgba(8,7,10,.84);
+  border: 1px solid rgba(243,237,226,.09);
+  border-radius: 12px;
+  padding: 26px 24px 22px;
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 18px 50px rgba(0,0,0,.35);
 }
 .pillar .idx { font-family: var(--sans); font-weight: 500; font-size: 11px; letter-spacing: .2em; color: var(--red-2); }
 .pillar h3 {
-  font-family: var(--serif); font-weight: 600;
-  font-size: clamp(19px, 1.75vw, 28px); margin: 1.4vh 0 1.1vh; line-height: 1.12;
+  font-family: var(--serif); font-weight: 600; color: var(--cream);
+  font-size: clamp(19px, 1.75vw, 28px); margin: 1.6vh 0 1.2vh; line-height: 1.12;
 }
-.pillar p { font-size: clamp(12.5px, 1vw, 15px); line-height: 1.62; color: rgba(243,237,226,.72); max-width: 34ch; }
+.pillar p { font-size: clamp(13px, 1.05vw, 15.5px); line-height: 1.62; color: rgba(243,237,226,.9); max-width: 34ch; }
 
 /* ---------- scene 6: the future realm ---------- */
 #future { position: relative; background: var(--cream); color: var(--ink); }
